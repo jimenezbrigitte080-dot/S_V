@@ -1,0 +1,165 @@
+<!DOCTYPE html><html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para el amor de mi vida</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial', sans-serif;
+      background: #f6efe7;
+      overflow-x: hidden;
+    }.center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  flex-direction: column;
+}
+
+.heart {
+  width: 80px;
+  height: 80px;
+  background: red;
+  position: relative;
+  transform: rotate(-45deg);
+  animation: beat 1s infinite;
+  cursor: pointer;
+}
+
+.heart::before,
+.heart::after {
+  content: "";
+  width: 80px;
+  height: 80px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+}
+
+.heart::before { top: -40px; left: 0; }
+.heart::after { left: 40px; top: 0; }
+
+@keyframes beat {
+  0%, 100% { transform: rotate(-45deg) scale(1); }
+  50% { transform: rotate(-45deg) scale(1.1); }
+}
+
+.click-text { margin-top: 20px; color: #a00; font-weight: bold; }
+
+.ground {
+  width: 100%;
+  height: 3px;
+  background: black;
+  position: fixed;
+  bottom: 0;
+  display: none;
+}
+
+canvas { display: none; }
+
+.content {
+  padding: 20px;
+  display: none;
+}
+
+.letter {
+  font-size: 18px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.timer {
+  margin-top: 20px;
+  font-weight: bold;
+}
+
+  </style>
+</head>
+<body>  <div class="center" id="intro">
+    <div class="heart" id="heart"></div>
+    <div class="click-text">click me</div>
+  </div><canvas id="treeCanvas"></canvas>
+
+  <div class="ground" id="ground"></div>  <div class="content" id="content">
+    <div class="letter" id="letter"></div>
+    <div class="timer" id="timer"></div>
+  </div>  <script>
+    const heart = document.getElementById('heart');
+    const intro = document.getElementById('intro');
+    const canvas = document.getElementById('treeCanvas');
+    const ctx = canvas.getContext('2d');
+    const ground = document.getElementById('ground');
+    const content = document.getElementById('content');
+    const letterEl = document.getElementById('letter');
+    const timerEl = document.getElementById('timer');
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const text = `Para el amor de mi vida:\n\nSi pudiera elegir un lugar seguro, sería a tu lado.\nCuanto más tiempo estoy contigo, más te amo.\n\nEste detalle es solo una pequeña forma de decirte cuánto significas para mí.`;
+
+    const startDate = new Date('2025-02-14T00:00:00'); // CAMBIA ESTA FECHA
+
+    heart.onclick = () => {
+      intro.style.display = 'none';
+      ground.style.display = 'block';
+      canvas.style.display = 'block';
+      drawTree();
+      setTimeout(showLetter, 3500);
+    };
+
+    function drawTree() {
+      let h = 0;
+      const interval = setInterval(() => {
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle = '#2e8b57';
+        ctx.fillRect(canvas.width/2 - 10, canvas.height - h, 20, h);
+        h += 5;
+        if (h > 200) {
+          clearInterval(interval);
+          drawHearts();
+        }
+      }, 30);
+    }
+
+    function drawHearts() {
+      for (let i = 0; i < 300; i++) {
+        setTimeout(() => {
+          ctx.fillStyle = ['#ff4d6d','#ff758f','#ffb3c6'][Math.floor(Math.random()*3)];
+          const x = canvas.width/2 + (Math.random()*200-100);
+          const y = canvas.height - 200 + (Math.random()*-200);
+          ctx.beginPath();
+          ctx.arc(x, y, 6, 0, Math.PI*2);
+          ctx.fill();
+        }, i * 10);
+      }
+    }
+
+    function showLetter() {
+      canvas.style.position = 'relative';
+      content.style.display = 'block';
+      let i = 0;
+      const typing = setInterval(() => {
+        letterEl.textContent += text[i];
+        i++;
+        if (i >= text.length) {
+          clearInterval(typing);
+          startTimer();
+        }
+      }, 40);
+    }
+
+    function startTimer() {
+      setInterval(() => {
+        const now = new Date();
+        const diff = now - startDate;
+        const d = Math.floor(diff / (1000*60*60*24));
+        const h = Math.floor(diff / (1000*60*60)) % 24;
+        const m = Math.floor(diff / (1000*60)) % 60;
+        const s = Math.floor(diff / 1000) % 60;
+        timerEl.textContent = `Mi amor por ti comenzó hace ${d} días ${h} horas ${m} minutos ${s} segundos ❤️`;
+      }, 1000);
+    }
+  </script></body>
+</html>
